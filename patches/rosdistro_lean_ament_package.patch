@@ -1,0 +1,34 @@
+Empty @rosdistro//:ament_package, which every package's ament index entry
+chains to: it carried every third-party library and pip package of the
+distribution (OpenCV, PyQt, pytest, ...) into the runfiles of any ROS node.
+Binaries bring the libraries they link and Python libraries the packages they
+import, so runfiles-based runs and images don't need it.
+
+diff --git a/BUILD.bazel b/BUILD.bazel
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -124,16 +124,14 @@
+ 
+ ament_package(
+     name = "ament_package",
+-    libraries = THIRD_PARTY_SHARED_LIBRARIES + select({
+-        ":tracing_enabled_linux": [
+-            "//cc:lttng_ctl_shared",
+-            "//cc:lttng_ust_shared",
+-        ],
+-        "//conditions:default": [],
+-    }),
+-    # Every pip dependency of the distribution, so the underlay's
+-    # lib/pythonX.Y/site-packages is self-contained.
+-    python = all_requirements,
++    # Empty. Every package's ament index entry chains here, and with every
++    # third-party library and pip package of the distribution in it, any ROS
++    # node's runfiles carried OpenCV, PyQt, pytest and the rest. Runfiles-based
++    # runs and images don't need it: binaries bring the libraries they link,
++    # Python libraries the packages they import. (The registry uses it to
++    # make self-contained underlay tarballs.)
++    libraries = [],
++    python = [],
+     python_strip_prefix = "site-packages",
+     deps = [],
+ )

@@ -1,0 +1,112 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+SRCS = [
+    "src/eki/client.cc",
+    "src/eki/robot_interface.cc",
+    "src/message_builder.cc",
+    "src/mxa/client.cc",
+    "src/mxa/robot_interface.cc",
+    "src/robot.cc",
+    "src/rsi/endpoint.cc",
+    "src/rsi/robot_interface.cc",
+]
+
+HDRS = glob(["include/**/*.h"])
+
+cc_library(
+    name = "kuka_external_control_sdk_iiqka2",
+    srcs = SRCS,
+    hdrs = HDRS,
+    copts = ["-std=c++17"],
+    includes = ["include"],
+    deps = [
+        "//kuka_external_control_sdk_common",
+        "@rosdistro//cc:tinyxml2_library",
+    ],
+)
+
+# Runs the mxA client off a test-controlled clock instead of the wall clock
+# (KUKA_MXA_TEST_CLOCK), for the reconnect test below.
+cc_library(
+    name = "kuka_external_control_sdk_iiqka2_test_clock",
+    testonly = True,
+    srcs = SRCS,
+    hdrs = HDRS,
+    copts = ["-std=c++17"],
+    includes = ["include"],
+    local_defines = ["KUKA_MXA_TEST_CLOCK"],
+    deps = [
+        "//kuka_external_control_sdk_common",
+        "@rosdistro//cc:tinyxml2_library",
+    ],
+)
+
+PARALLEL_SAFE_TESTS = [
+    "test_eki_client_parsing",
+    "test_iiqka2_message_builder",
+    "test_rsi_endpoint_reset",
+    "test_status_update",
+]
+
+# test_iiqka2_message_builder is CMake's renamed target for test_message_builder.cc.
+TEST_SRCS = {
+    "test_eki_client_parsing": "test/test_eki_client_parsing.cc",
+    "test_iiqka2_message_builder": "test/test_message_builder.cc",
+    "test_rsi_endpoint_reset": "test/test_rsi_endpoint_reset.cc",
+    "test_status_update": "test/test_status_update.cc",
+}
+
+[
+    cc_test(
+        name = name,
+        size = "small",
+        srcs = [TEST_SRCS[name]],
+        deps = [
+            ":kuka_external_control_sdk_iiqka2",
+            "@googletest//:gtest",
+            "@googletest//:gtest_main",
+        ],
+    )
+    for name in PARALLEL_SAFE_TESTS
+]
+
+# All bind the same mxA UDP send port; CMake serialized them with
+# RESOURCE_LOCK mxa_udp_send_port.
+MXA_PORT_TESTS = [
+    "test_mxa_brake_test_status",
+    "test_mxa_rsi_start",
+    "test_mxa_telegram_hook",
+]
+
+[
+    cc_test(
+        name = name,
+        size = "small",
+        srcs = ["test/%s.cc" % name],
+        tags = ["exclusive"],
+        deps = [
+            ":kuka_external_control_sdk_iiqka2",
+            "@googletest//:gtest",
+            "@googletest//:gtest_main",
+        ],
+    )
+    for name in MXA_PORT_TESTS
+]
+
+cc_test(
+    name = "test_mxa_reconnect",
+    size = "small",
+    srcs = ["test/test_mxa_reconnect.cc"],
+    local_defines = ["KUKA_MXA_TEST_CLOCK"],
+    tags = ["exclusive"],
+    deps = [
+        ":kuka_external_control_sdk_iiqka2_test_clock",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)

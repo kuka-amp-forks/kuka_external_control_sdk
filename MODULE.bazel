@@ -1,0 +1,27 @@
+"""kuka_external_control_sdk: client library for KUKA iiQKA.OS2 external control (EKI, RSI, mxA)."""
+
+module(
+    name = "kuka_external_control_sdk",
+    version = "2.0.0",
+)
+
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
+bazel_dep(name = "rules_cc", version = "0.2.26.rcr.1")
+bazel_dep(name = "rules_license", version = "1.0.0")
+
+# ROS 2 Lyrical from the ROS Central Registry: `ros` pins every package of the
+# release to one consistent set, the same snapshot the root module that pins
+# this one resolves (keeps this module's graph from picking a different
+# snapshot when built standalone vs. pinned in).
+bazel_dep(name = "ros", version = "lyrical.2026-10-05.rcr.0")
+bazel_dep(name = "rosdistro", version = "lyrical.2026-10-05.rcr.0")
+
+# Every ament_index/ament_package chains to rosdistro's own `:ament_package`,
+# which otherwise bundles the whole distribution's third-party libraries and
+# pip packages (the root module that pins this one carries the same patch).
+single_version_override(
+    module_name = "rosdistro",
+    patch_strip = 1,
+    patches = ["//patches:rosdistro_lean_ament_package.patch"],
+    version = "lyrical.2026-10-05.rcr.0",
+)

@@ -1,0 +1,19 @@
+# The ROS Central Registry first: a module living on both (a `.rcr.N`
+# version) must resolve from there, matching the order the root module that
+# pins this one uses.
+common --registry=https://bazel.ros.org
+common --registry=https://bcr.bazel.build
+
+common --enable_bzlmod
+common --experimental_convenience_symlinks=ignore
+build --jobs=8
+test --test_output=errors
+
+# bazel.ros.org rate-limits; the registry's own default is too eager for a
+# cold cache.
+common --http_max_parallel_downloads=4
+
+# One RMW implementation (matches the consuming workspace): otherwise
+# rmw_implementation's ament_index bundles every implementation's
+# cc_shared_library as a dynamic_deps set.
+common --@rosdistro//:rmw=rmw_zenoh_cpp
