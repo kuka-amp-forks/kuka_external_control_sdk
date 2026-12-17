@@ -1,0 +1,35 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "kuka_external_control_sdk_common",
+    srcs = [
+        "src/status.cc",
+        "utils/src/os-core-udp-communication/dissector.cc",
+        "utils/src/os-core-udp-communication/publisher.cc",
+        "utils/src/os-core-udp-communication/replier.cc",
+        "utils/src/os-core-udp-communication/requester.cc",
+        "utils/src/os-core-udp-communication/secure_replier.cc",
+        "utils/src/os-core-udp-communication/secure_socket.cc",
+        "utils/src/os-core-udp-communication/socket.cc",
+        "utils/src/os-core-udp-communication/subscriber.cc",
+        "utils/src/os-core-udp-communication/tcp_client.cc",
+    ],
+    hdrs = glob([
+        "include/**/*.h",
+        "utils/include/**/*.h",
+    ]),
+    copts = ["-std=c++17"],
+    includes = [
+        "include",
+        "utils/include",
+    ],
+    deps = [
+        "@rosdistro//cc:openssl_crypto_library",
+        "@rosdistro//cc:openssl_ssl_library",
+    ],
+)

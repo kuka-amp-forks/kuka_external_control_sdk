@@ -28,6 +28,8 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
         exclude_types: [rst]
+        # The patch's trailing space is a blank context line it deletes, not stray whitespace.
+        exclude: patches/rosdistro_lean_ament_package\.patch$
       - id: fix-byte-order-marker
 
   # CPP hooks
@@ -106,4 +108,4 @@ repos:
     hooks:
       - id: codespell
         args: ['--write-changes']
-        exclude: (CHANGELOG\.rst|\.src$|\.dat$)
+        exclude: (CHANGELOG\.rst|\.src$|\.dat$|MODULE\.bazel\.lock$)
